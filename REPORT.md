@@ -432,3 +432,18 @@ The backend suite uses mocks for most route/database behavior; it is not a live 
 6. **P3 — Specification route naming differs from implementation.** `SPEC.md` lists `PATCH /api/agencies/:id` and `GET /api/follow-ups/overdue`; the implemented backend/frontend use `PUT /api/agencies/:id` and `GET /api/agencies/overdue`. The client and backend agree, and SPEC says to retain established route conventions, but documentation should be reconciled before external consumers rely on it.
 
 **Audit conclusion:** The checked backend tests, client lint/build, server startup, and health check passed. Code-level auth/ownership and the API calls inspected are consistent. The items above remain unverified or incomplete; no remediation was started pending approval.
+
+## Agency seed data
+
+**Changes:** Added `server/seed/agencies.js` and the separate `npm run seed:agencies` command; preserved the existing `npm run seed` user command. The new script requires the two existing associate accounts, assigns 15 fictional `.example` agencies 8/7 between them, normalizes websites with the existing helper, skips existing normalized websites, catches duplicate-key races, and never updates or deletes existing records. README setup instructions now say to seed users first, then agencies.
+
+**Commands and verification:**
+```text
+node --check seed/agencies.js — passed
+npm run seed:agencies — 15 created, 0 existing; 15 total; associate one 8, associate two 7
+npm run seed:agencies (second run) — 0 created, 15 existing; 15 total; associate one 8, associate two 7
+Read-only MongoDB verification — 2 associates, 1 lead; 15 agencies and 15 distinct normalized websites; stage counts found 3, contacted 3, replied 3, call 2, client 2, lost 2; 9 agencies have follow-up dates
+```
+Two initial read-only aggregation attempts failed because PowerShell interpolated `$` operators in the inline Node command; a shell-safe read-only query then completed with the counts above. Existing records were not deleted or modified.
+
+**Remaining work:** The rest of the Phase 9 test checklist was not run as part of this seed-data task.

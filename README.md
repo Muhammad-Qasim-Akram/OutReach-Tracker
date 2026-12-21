@@ -66,7 +66,13 @@ Run from the `server/` directory with `MONGODB_URI` configured in `server/.env`:
 npm run seed
 ```
 
-The script creates missing users and leaves existing users unchanged. It hashes passwords with `bcryptjs` and is safe to rerun.
+The user seed creates missing users and leaves existing users unchanged. It hashes passwords with `bcryptjs` and is safe to rerun. Then seed fictional agency records with a separate command:
+
+```bash
+npm run seed:agencies
+```
+
+The agency seed requires the two associate accounts created by `npm run seed`. It adds 15 fictional agencies (8 assigned to Associate One and 7 to Associate Two), with varied stages and follow-up dates. Existing normalized websites are skipped, so the command is safe to rerun and does not replace or delete existing records.
 
 Development-only credentials:
 

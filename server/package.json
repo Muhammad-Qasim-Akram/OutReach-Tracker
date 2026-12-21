@@ -10,6 +10,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node seed/users.js",
+    "seed:agencies": "node seed/agencies.js",
     "test": "jest --runInBand"
   },
   "keywords": [],

@@ -126,10 +126,10 @@
 
 ## Phase 9 — Seed Data and Tests
 
-- [ ] Seed two associates and one lead.
-- [ ] Seed approximately 15 fictional agencies.
-- [ ] Include varied stages and follow-up dates.
-- [ ] Make seed script safe to rerun.
+- [x] Seed two associates and one lead (verified in MongoDB: 2 associates, 1 lead).
+- [x] Seed approximately 15 fictional agencies (15 created).
+- [x] Include varied stages and follow-up dates (6 stages, 9 dated records).
+- [x] Make seed script safe to rerun (second run created 0, skipped 15).
 - [ ] Test authentication.
 - [ ] Test associate/lead authorization.
 - [ ] Test cross-owner 404 behavior.

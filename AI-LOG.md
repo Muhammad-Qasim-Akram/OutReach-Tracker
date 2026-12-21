@@ -98,3 +98,9 @@
 
 - User asked to make the site’s plain dropdowns match the existing CRM design using CSS.
 - Assistant added a shared custom select skin and adjusted compact pipeline/filter sizing; native select behavior was retained. No tests or browser checks were requested or run.
+
+## 2026-12-21 — Agency seed data
+
+- User requested about 15 idempotent fictional agencies assigned to the two existing associates, a separate seed command, README instructions, and database verification; existing auth/routes and user seed behavior were to remain unchanged.
+- Assistant added `server/seed/agencies.js`, the `seed:agencies` script, README instructions, and verified checklist/report entries. The script uses the existing connection helper/model/normalizer and does not replace or delete records.
+- `node --check seed/agencies.js` passed. First seed run created 15; second created none and skipped 15. A read-only verification found 2 associates/1 lead, 15 agencies, 8/7 ownership, six valid stage counts, 15 distinct normalized websites, and 9 follow-up dates. Two inline query attempts had PowerShell `$` interpolation errors; a safe query succeeded. No authentication or agency routes were changed.
