@@ -100,14 +100,15 @@
 
 ## Phase 7 — Search, Filters, and Dashboard
 
-- [ ] Search by agency name.
-- [ ] Filter by stage.
-- [ ] Filter by country.
-- [ ] Lead-only owner filter.
-- [ ] Ensure backend role scoping applies before/alongside filters.
-- [ ] Add pagination if required by the list.
+- [x] Search by agency name, website, contact name, and contact email (trimmed, case-insensitive, literal matching).
+- [x] Filter by stage.
+- [x] Filter by country.
+- [x] Lead-only owner filter.
+- [x] Ensure backend role scoping applies before/alongside filters.
+- [x] Add pagination with pre-pagination total and bounded limit.
+- [x] Validate supported sort field and direction.
+- [x] Verify combined filters.
 - [ ] Implement dashboard summary using real API data.
-- [ ] Verify combined filters.
 
 ## Phase 8 — Frontend Completion
 

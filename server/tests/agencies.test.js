@@ -4,6 +4,7 @@ jest.mock('../src/models/Agency', () => ({
   findOne: jest.fn(),
   findOneAndUpdate: jest.fn(),
   findOneAndDelete: jest.fn(),
+  countDocuments: jest.fn(),
 }));
 jest.mock('../src/models/User', () => ({ findById: jest.fn() }));
 
@@ -101,11 +102,15 @@ describe('agency API', () => {
   test('associates list only their agencies while leads list team agencies', async () => {
     Agency.find.mockReturnValue({
       sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
       populate: jest.fn().mockResolvedValue([]),
     });
+    Agency.countDocuments.mockResolvedValue(0);
 
     const associateResponse = await request(app).get('/api/agencies').set(asUser(associate));
     expect(associateResponse.status).toBe(200);
+    expect(associateResponse.body).toEqual({ data: [], pagination: { total: 0, page: 1, limit: 10, totalPages: 0 } });
     expect(Agency.find).toHaveBeenLastCalledWith({ owner: associate._id });
 
     const leadResponse = await request(app).get('/api/agencies').set(asUser(lead));

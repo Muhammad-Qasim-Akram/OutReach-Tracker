@@ -63,3 +63,9 @@
 - Route tests mock Agency database queries and verified request temp-file cleanup. Assistant did not run an import against the live database. No dependency or frontend changes; Phase 7 was not started.
 - User had earlier reported installing MongoDB, configuring `.env`, and running tests personally. In this Phase 2 session, assistant observed `.env` exists but cannot read its values; assistant's `npm start` loaded environment variables and then failed on MongoDB with sandbox `EACCES` at `127.0.0.1:27017`. User did not provide new test output or review/corrections in this phase.
 
+
+## 2026-12-21 — Phase 7 search, filtering, and pagination
+
+- User requested the backend Phase 7 list API, regression verification, and updates to `TASKS.md` and `REPORT.md`; dashboard/frontend work was excluded.
+- Assistant updated the agency list controller and added focused query tests; existing list test was updated for the paginated contract. No user edits or review were reported during this task.
+- The first unapproved-loopback suite run failed with Supertest `EACCES`; rerun with loopback access passed 9 suites and 72 tests. A test initially expected an object query value to stay an object, but Supertest serialized it as a string; the test was changed to send a repeated query key and verified the resulting array is rejected. No extra dependencies or frontend files changed.

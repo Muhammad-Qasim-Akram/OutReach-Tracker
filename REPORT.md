@@ -1,6 +1,6 @@
 # REPORT.md
 
-# OutReach-Tracker — Development Record
+# OutReach-Tracker â€” Development Record
 
 > Keep this file factual and concise. Record meaningful implementation work, important decisions, and debugging outcomes. Do not invent progress, prompts, commands, or test results.
 
@@ -43,17 +43,17 @@ Recommended next step: Phase 1, add the minimal Express app/startup and configur
 | Pipeline and history | Backend complete; UI not in scope | `npm test` passed (6 suites, 33 tests) |
 | Notes and follow-ups | Backend complete; UI not in scope | `npm test` passed (7 suites, 46 tests) |
 | CSV import | Backend complete; UI not in scope | `npm test` passed (8 suites, 53 tests) |
-| Search and dashboard | Not started | Not run |
+| Search and filtering | Backend complete; dashboard UI not in scope | `npm test -- --runInBand` passed (9 suites, 72 tests) |
 | Frontend completion | Not started | Not run |
 | Seed data and tests | Not started | Not run |
 | Final review | Not started | Not run |
 
 Update statuses only after verification.
 
-### Session 2 — 2026-12-21
+### Session 2 â€” 2026-12-21
 
 **Task / Phase:**  
-Phase 1 — Backend Foundation
+Phase 1 â€” Backend Foundation
 
 **Changes made:**  
 Added an Express app with JSON parsing and CORS, a Mongoose connection helper, dotenv-backed server startup, `/api/health`, and centralized 404/error handlers. Added server start/dev/test scripts, `server/.env.example`, and three focused foundation tests. Updated the Phase 1 checklist for verified items.
@@ -80,10 +80,10 @@ Adjusted the malformed JSON test to assert the returned error shape, since Expre
 **Remaining work:**  
 Provide an available MongoDB instance and verify successful `npm start`, database connectivity, and `/api/health` returning 200 before marking Phase 1 complete.
 
-### Session 3 — 2026-12-21
+### Session 3 â€” 2026-12-21
 
 **Task / Phase:**  
-Phase 2 — User model and authentication/authorization
+Phase 2 â€” User model and authentication/authorization
 
 **Changes made:**  
 Added the Mongoose User model, bearer-token login/me/logout routes, JWT authentication middleware, associate/lead role guards, and focused model/auth tests. Added JWT environment keys to `server/.env.example` and made centralized errors return safe messages. Updated the Phase 2 checklist for verified work.
@@ -109,7 +109,7 @@ The auth projection and model validation test were corrected. The malformed JSON
 **Remaining work:**  
 Phase 2's Agency model/stage values and website normalization/index were outside the requested User/auth scope and remain unchecked. Phase 3 still needs agency ownership enforcement; no agency feature was added here.
 
-### Session 4 — 2026-12-21
+### Session 4 â€” 2026-12-21
 
 **Task / Phase:**  
 Phase 2 verification review only
@@ -128,10 +128,10 @@ Existing tests verify valid and invalid credentials, missing/invalid/expired JWT
 **Remaining work:**  
 Phase 2 and Phase 3 checks are now recorded in Session 5. No Phase 4 work was started.
 
-### Session 6 — 2026-12-21
+### Session 6 â€” 2026-12-21
 
 **Task / Phase:**  
-Phase 3 — Agency model and CRUD APIs
+Phase 3 â€” Agency model and CRUD APIs
 
 **Changes made:**  
 Added the Agency model, website normalizer, authenticated CRUD routes/controller, and agency/model tests. Mounted `/api/agencies`, added duplicate-key and Mongoose validation error responses, and documented the URL duplicate policy. No frontend, CSV, pipeline history, notes, or follow-up work was added.
@@ -157,10 +157,10 @@ After the response fix and additional lead/protected-field assertions, the compl
 **Remaining work:**  
 Phase 4 stage transition/history, Phase 5 notes/follow-ups, CSV, search/filtering, and frontend work remain unimplemented.
 
-### Session 7 — 2026-12-21
+### Session 7 â€” 2026-12-21
 
 **Task / Phase:**  
-Phase 4 — Pipeline management and stage history
+Phase 4 â€” Pipeline management and stage history
 
 **Changes made:**  
 Added `stageHistory` subdocuments to Agency, atomic stage transition and ownership-scoped history handlers/routes, and tests for transition behavior, conflicts, and legacy documents. No frontend, notes, follow-ups, CSV, search, or drag-and-drop work was added.
@@ -185,10 +185,10 @@ After adding the transition and legacy tests, `npm test` passed 6 suites and 33 
 **Remaining work:**  
 The Phase 4 frontend pipeline/stage selector and visible history UI remain unchecked because frontend work was explicitly excluded. Phase 5 and later work remain untouched.
 
-### Session 8 — 2026-12-21
+### Session 8 â€” 2026-12-21
 
 **Task / Phase:**  
-Phase 5 — Notes and follow-up management
+Phase 5 â€” Notes and follow-up management
 
 **Changes made:**  
 Added note and follow-up fields to Agency; added authenticated, ownership-scoped note add/list, follow-up update, and overdue handlers/routes. Extended tests for append-only notes, follow-up set/update/clear, overdue scoping/order, and legacy defaults. Existing agency update validation already rejects unsupported `notes` and `followUpDate` fields; tests now verify that guard. No frontend, CSV, search, analytics, or drag-and-drop work was added.
@@ -213,7 +213,7 @@ After correcting the assertion and adding an impossible-date rejection case, `np
 **Remaining work:**  
 The notes and overdue UI remains unchecked because frontend work was explicitly excluded. Phase 6 and later work remain untouched.
 
-### Session 5 — 2026-12-21
+### Session 5 â€” 2026-12-21
 
 **Task / Phase:**  
 User seed setup inspection and focused implementation
@@ -251,7 +251,7 @@ Add or amend decisions when implementation confirms the approach.
 
 Add one entry for each meaningful session.
 
-### Session 1 — [Date]
+### Session 1 â€” [Date]
 
 **Task / Phase:**  
 [Task name and phase from TASKS.md]
@@ -285,7 +285,7 @@ Add one entry for each meaningful session.
 
 | Date | Issue | Confirmed root cause | Fix | Verification |
 |---|---|---|---|---|
-| — | No issues recorded yet | — | — | — |
+| â€” | No issues recorded yet | â€” | â€” | â€” |
 
 ## Test Results
 
@@ -293,14 +293,14 @@ Record actual results only.
 
 | Test area | Result | Evidence / command |
 |---|---|---|
-| Authentication | Not run | — |
-| Role authorization | Not run | — |
-| Cross-owner 404 | Not run | — |
-| Agency CRUD | Not run | — |
-| Stage history | Not run | — |
+| Authentication | Not run | â€” |
+| Role authorization | Not run | â€” |
+| Cross-owner 404 | Not run | â€” |
+| Agency CRUD | Not run | â€” |
+| Stage history | Not run | â€” |
 | CSV import | Backend complete; UI not in scope | `npm test` passed (8 suites, 53 tests) |
-| Follow-up ordering | Not run | — |
-| Full test suite | Not run | — |
+| Follow-up ordering | Not run | â€” |
+| Full test suite | Passed (9 suites, 72 tests) | `npm test -- --runInBand` |
 
 ## Known Limitations and Unverified Items
 
@@ -334,10 +334,18 @@ Complete this section only at the end.
 
 [Briefly describe the most important technical concepts learned, difficult problems, and what could be improved.]
 
-## Phase 6 Session — 2026-12-21
+## Phase 6 Session â€” 2026-12-21
 
 **Changes:** Added authenticated `POST /api/agencies/import` using existing Multer and csv-parse dependencies, with a 5 MB limit, CSV MIME/extension checks, header/row validation, normalized URL duplicate handling, request-user ownership, safe row results, and temp-file cleanup. Added focused multipart import tests. No frontend or dependency changes.
 
 **Verification:** `npm test` passed 8 suites and 53 tests. Tests cover success/counts, auth, missing/invalid/oversized files, bad/protected headers, malformed CSV, invalid/missing row values, database/file duplicates, duplicate-key races, both roles' ownership, and cleanup. Route tests mock Agency database operations; no CSV import was run against the live database.
 
 **Investigation:** Initial test runs found a misplaced Multer error handler, a missing database-duplicate row in the expected error list, response-before-cleanup timing, and out-of-order row errors. These were corrected; final full suite passed. Phase 7 was not started. The CSV UI remains unimplemented by scope.
+
+## Phase 7 — Search, filtering, and pagination
+
+**Changes:** Extended `GET /api/agencies` with trimmed, case-insensitive literal search across name, website, contact name, and contact email; stage, exact case-insensitive country, and lead-only owner filters; validated pagination (default page 1/limit 10, limit maximum 100); and `createdAt` ascending/descending sorting. The route now returns `{ data, pagination: { total, page, limit, totalPages } }`. Filtering, count, sort, skip, and limit are performed through Mongoose queries. Associates remain scoped to their own records and ignore `owner` parameters. `/api/agencies/overdue` remains unchanged. No client consumer was found, and no frontend work was done.
+
+**Verification:** `npm test -- --runInBand` passed 9 suites and 72 tests. Added focused tests for all search fields and regex escaping, empty search, stage/country/lead owner filters, associate scoping, invalid query values, combined filters, DB sorting/pagination, totals, and authentication. Existing tests for auth, CRUD, stage history, notes/follow-ups, overdue, and CSV import passed in the same run. The first sandbox run was blocked by Supertest loopback `EACCES`; the suite was rerun with loopback access. An initial test case serialized an object query value as a string; it was corrected to use repeated query parameters, which are rejected as a non-string.
+
+**Remaining work:** Dashboard summary/UI and the frontend list consumer remain incomplete and outside this Phase 7 backend request. The current client has no agency-list consumer to align with the new response shape.

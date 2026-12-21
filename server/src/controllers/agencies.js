@@ -70,12 +70,87 @@ function parseFollowUpDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+function getQueryString(query, key) {
+  if (!Object.hasOwn(query, key)) return { value: undefined };
+  if (typeof query[key] !== 'string') return { error: `${key} must be a string` };
+  return { value: query[key].trim() };
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function parsePositiveInteger(query, key, defaultValue, max = Number.MAX_SAFE_INTEGER) {
+  const result = getQueryString(query, key);
+  if (result.error) return result;
+  if (result.value === undefined) return { value: defaultValue };
+  if (!/^\d+$/.test(result.value)) return { error: `${key} must be a positive integer` };
+
+  const value = Number(result.value);
+  if (!Number.isSafeInteger(value) || value < 1 || value > max) {
+    return { error: `${key} must be between 1 and ${max}` };
+  }
+  return { value };
+}
+
 async function listAgencies(req, res, next) {
+  const search = getQueryString(req.query, 'search');
+  const stage = getQueryString(req.query, 'stage');
+  const country = getQueryString(req.query, 'country');
+  const owner = req.user.role === 'lead'
+    ? getQueryString(req.query, 'owner')
+    : { value: undefined };
+  const page = parsePositiveInteger(req.query, 'page', 1);
+  const limit = parsePositiveInteger(req.query, 'limit', 10, 100);
+  const sortBy = getQueryString(req.query, 'sortBy');
+  const sortOrder = getQueryString(req.query, 'sortOrder');
+  const invalidQuery = [search, stage, country, owner, page, limit, sortBy, sortOrder]
+    .find((result) => result.error);
+  if (invalidQuery) return invalid(res, invalidQuery.error);
+
+  const sortField = sortBy.value === undefined ? 'createdAt' : sortBy.value;
+  const direction = sortOrder.value === undefined ? 'desc' : sortOrder.value;
+  if (sortField !== 'createdAt') return invalid(res, 'sortBy must be createdAt');
+  if (!['asc', 'desc'].includes(direction)) return invalid(res, 'sortOrder must be asc or desc');
+  if (stage.value !== undefined && !agencyStages.includes(stage.value)) {
+    return invalid(res, 'Invalid stage');
+  }
+  if (req.user.role === 'lead' && owner.value !== undefined
+    && !mongoose.isObjectIdOrHexString(owner.value)) {
+    return invalid(res, 'Invalid owner id');
+  }
+
+  const filter = { ...ownerFilter(req) };
+  if (stage.value !== undefined) filter.stage = stage.value;
+  if (country.value) filter.country = new RegExp(`^${escapeRegex(country.value)}$`, 'i');
+  if (req.user.role === 'lead' && owner.value !== undefined) filter.owner = owner.value;
+  if (search.value) {
+    const expression = new RegExp(escapeRegex(search.value), 'i');
+    filter.$or = ['name', 'website', 'contactName', 'contactEmail']
+      .map((field) => ({ [field]: expression }));
+  }
+
+  const skip = (page.value - 1) * limit.value;
+  if (!Number.isSafeInteger(skip)) return invalid(res, 'page is too large');
+
   try {
-    const agencies = await Agency.find(ownerFilter(req))
-      .sort({ createdAt: -1 })
-      .populate('owner', 'name email role');
-    return res.json({ agencies });
+    const [data, total] = await Promise.all([
+      Agency.find(filter)
+        .sort({ [sortField]: direction === 'asc' ? 1 : -1 })
+        .skip(skip)
+        .limit(limit.value)
+        .populate('owner', 'name email role'),
+      Agency.countDocuments(filter),
+    ]);
+    return res.json({
+      data,
+      pagination: {
+        total,
+        page: page.value,
+        limit: limit.value,
+        totalPages: Math.ceil(total / limit.value),
+      },
+    });
   } catch (err) {
     return next(err);
   }
