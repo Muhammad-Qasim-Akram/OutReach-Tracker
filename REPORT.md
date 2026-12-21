@@ -387,3 +387,48 @@ Complete this section only at the end.
 **Changes:** Applied a shared CSS treatment to native selects across agency filters and pipeline stage controls: custom chevron, neutral surface/border, lime focus ring, hover/disabled feedback, and coordinated option colors. No interaction behavior or dependencies changed.
 
 **Verification:** No commands or browser checks were run for this styling-only request.
+
+## Phase 12 — Final integration audit (read-only)
+
+**Audit scope:** Read `AGENTS.md`, `SPEC.md`, `TASKS.md`, `REPORT.md`, and `AI-LOG.md`; inspected frontend API call sites, auth context/client, Express routes, controllers, middleware, CSV import service, and seed files. No application code, seed records, or dependencies were changed.
+
+**Environment and seed check:** `server/seed/users.js` is the only seed script and creates users only. A read-only database count returned 3 users and 0 agencies; no user records or credentials were displayed. A sandboxed count attempt failed with `connect EACCES 127.0.0.1:27017`, then the same read-only check succeeded with local access. `npm start` connected to MongoDB and listened on port 5000; `GET /api/health` returned `{"status":"ok","database":"connected"}`. The launched server was stopped after the check. No browser automation tool was available.
+
+**Commands and results:**
+```text
+server/: npm test — passed, 9 suites / 72 tests
+client/: npm run lint — passed
+client/: npm run build — passed (35 modules transformed)
+server/: npm start — connected, listening on port 5000
+GET http://127.0.0.1:5000/api/health — 200, database connected
+Read-only MongoDB counts — 3 users, 0 agencies
+```
+The backend suite uses mocks for most route/database behavior; it is not a live CRUD/import integration run. No live agency mutations, CSV upload, or browser console/responsive inspection were performed.
+
+**API contract audit:**
+
+| Frontend flow | Backend contract | Finding |
+|---|---|---|
+| Login/session | `POST /api/auth/login` receives email/password and returns bearer token + safe user; `GET /api/auth/me` returns `{ user }` | Client matches; login role comes from server payload. 401 clears the persisted token. The backend suite covers missing, invalid, and expired tokens. |
+| Logout | `POST /api/auth/logout` returns a stateless logout message | Client discards local token and makes no revocation claim; backend logout is intentionally not token revocation. |
+| List/search | `GET /api/agencies` accepts search/stage/country/page/limit and lead-only owner; returns `{ data, pagination }` | Client matches and parses the paginated shape. Associate requests omit owner and server always scopes associates by authenticated owner. |
+| Create/detail/update | `POST /api/agencies` and `PUT /api/agencies/:id` return `{ agency }`; `GET /api/agencies/:id` returns `{ agency }` | Client submits only the five editable fields and uses the backend’s PUT method. |
+| Pipeline/history | `PATCH /api/agencies/:id/stage` accepts `{ stage }`, returns `{ agency }`; `GET .../:id/history` returns `{ history }` | Client matches. Backend transition is conditional on observed stage; UI reloads after failure and avoids presenting an unconfirmed stage as current. |
+| Notes | `GET .../:id/notes` returns `{ notes }`; `POST .../:id/notes` accepts `{ content }` and returns `{ note }` | Client matches and appends the server-returned note without replacing prior history. |
+| Follow-ups/overdue | `PATCH .../:id/follow-up` accepts `{ followUpDate: ISO date/datetime or null }` and returns `{ agency }`; `GET /api/agencies/overdue` returns `{ agencies }` | Client matches and preserves the backend overdue order. |
+| CSV import | `POST /api/agencies/import`, multipart field `file`; returns `{ message, summary: { total, added, skipped, invalid }, errors: [{ row, reason }] }` | Client uses FormData and lets the browser set the boundary; summary and row reasons are rendered without parsing CSV client-side. |
+
+**Security and authorization findings:** All `/api/agencies` routes are behind `requireAuth`; each agency read/write operation uses owner-scoped queries for associates, while leads use team-wide scope. Cross-associate ID access returns 404 in the reviewed handlers and is covered by backend tests. Login and `/me` use a safe-user allowlist; agency owner population selects name/email/role. Reviewed responses do not include `passwordHash` or JWT secrets. Normal agency input is allowlisted to name/website/country/contactName/contactEmail; stage, notes, follow-up, CSV protected columns, and owner are accepted only through their specific server-controlled operations. Client forms also omit owner, role, stageHistory, and normalizedWebsite. Lead owner filters validate IDs; associate owner parameters cannot change their scope. Import ownership is assigned from `req.user`. The bearer token is stored in localStorage, which remains accessible to same-origin JavaScript; this is a known token-storage trade-off, not an observed leak. Stateless logout does not revoke a copied token before expiry.
+
+**UI/UX audit:** The client has `/login`, protected Overview, Agencies/list/create/detail/edit, Pipeline, Follow-ups/overdue, and CSV Import routes; Team overview is lead-gated. Implemented data pages include loading/error/empty states and relevant save/import feedback. Static code uses the shared neutral/lime token system and responsive CSS; no fabricated agency rows, pipeline data, import summaries, or overview metrics were found. The welcome and empty copy is static explanatory text. History/note authors render IDs because responses do not populate names. No browser was available, so visual overflow, keyboard navigation in a real browser, responsive breakpoints, and console errors could not be independently observed.
+
+**Confirmed gaps and prioritized follow-up (no fixes applied):**
+
+1. **P1 — Live browser/API verification remains open.** There are no agency records in the configured database and no browser automation tool here. Login against a real seeded user, associate/lead agency screens, actual CRUD/stage/note/follow-up/import flows, console errors, and mobile/overflow behavior were not manually exercised. Backend unit/integration tests passed but use mocked database behavior for most route cases.
+2. **P2 — Missing user-facing delete action.** Backend `DELETE /api/agencies/:id` exists and is ownership-scoped, but the current agency table/detail UI exposes view/edit only; the SPEC says associates and leads can delete agencies.
+3. **P2 — Historical actor names are unavailable to the UI.** History and note endpoints return raw `changedBy`/`createdBy` IDs rather than populated names; the UI displays those IDs, which is factual but less readable. A server-side populated response or safe client-side user directory would be needed to show names.
+4. **P2 — Lead owner filtering requires a manually supplied user ObjectId.** No user-directory endpoint or owner picker data source exists. The current filter is correctly lead-only and works with a valid ID but is not discoverable from the UI.
+5. **P2 — Dashboard summary is still absent.** The overview is a welcome/empty state and does not show a real-data summary; the Phase 7 dashboard checklist remains incomplete.
+6. **P3 — Specification route naming differs from implementation.** `SPEC.md` lists `PATCH /api/agencies/:id` and `GET /api/follow-ups/overdue`; the implemented backend/frontend use `PUT /api/agencies/:id` and `GET /api/agencies/overdue`. The client and backend agree, and SPEC says to retain established route conventions, but documentation should be reconciled before external consumers rely on it.
+
+**Audit conclusion:** The checked backend tests, client lint/build, server startup, and health check passed. Code-level auth/ownership and the API calls inspected are consistent. The items above remain unverified or incomplete; no remediation was started pending approval.
