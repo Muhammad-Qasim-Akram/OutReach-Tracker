@@ -42,7 +42,7 @@ Recommended next step: Phase 1, add the minimal Express app/startup and configur
 | Agency CRUD and authorization | Complete | `npm test` passed (6 suites, 27 tests); live `normalizedWebsite_1` index is unique |
 | Pipeline and history | Backend complete; UI not in scope | `npm test` passed (6 suites, 33 tests) |
 | Notes and follow-ups | Backend complete; UI not in scope | `npm test` passed (7 suites, 46 tests) |
-| CSV import | Not started | Not run |
+| CSV import | Backend complete; UI not in scope | `npm test` passed (8 suites, 53 tests) |
 | Search and dashboard | Not started | Not run |
 | Frontend completion | Not started | Not run |
 | Seed data and tests | Not started | Not run |
@@ -298,7 +298,7 @@ Record actual results only.
 | Cross-owner 404 | Not run | — |
 | Agency CRUD | Not run | — |
 | Stage history | Not run | — |
-| CSV import | Not run | — |
+| CSV import | Backend complete; UI not in scope | `npm test` passed (8 suites, 53 tests) |
 | Follow-up ordering | Not run | — |
 | Full test suite | Not run | — |
 
@@ -333,3 +333,11 @@ Complete this section only at the end.
 ## Learning Reflection
 
 [Briefly describe the most important technical concepts learned, difficult problems, and what could be improved.]
+
+## Phase 6 Session — 2026-12-21
+
+**Changes:** Added authenticated `POST /api/agencies/import` using existing Multer and csv-parse dependencies, with a 5 MB limit, CSV MIME/extension checks, header/row validation, normalized URL duplicate handling, request-user ownership, safe row results, and temp-file cleanup. Added focused multipart import tests. No frontend or dependency changes.
+
+**Verification:** `npm test` passed 8 suites and 53 tests. Tests cover success/counts, auth, missing/invalid/oversized files, bad/protected headers, malformed CSV, invalid/missing row values, database/file duplicates, duplicate-key races, both roles' ownership, and cleanup. Route tests mock Agency database operations; no CSV import was run against the live database.
+
+**Investigation:** Initial test runs found a misplaced Multer error handler, a missing database-duplicate row in the expected error list, response-before-cleanup timing, and out-of-order row errors. These were corrected; final full suite passed. Phase 7 was not started. The CSV UI remains unimplemented by scope.

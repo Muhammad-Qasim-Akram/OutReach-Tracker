@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 const Agency = require('../models/Agency');
 const agencyStages = require('../utils/agencyStages');
 const { normalizeWebsite } = require('../utils/normalizeWebsite');
+const fs = require('fs/promises');
+const { importAgencyCsv } = require('../services/agencyCsvImport');
 
 const agencyFields = ['name', 'website', 'country', 'contactName', 'contactEmail'];
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -272,6 +274,29 @@ async function listOverdueAgencies(req, res, next) {
   }
 }
 
+async function importAgencies(req, res, next) {
+  if (!req.file) return invalid(res, 'CSV file is required');
+
+  let result;
+  let importError;
+  try {
+    const content = await fs.readFile(req.file.path, 'utf8');
+    result = await importAgencyCsv(content, req.user._id);
+  } catch (err) {
+    importError = err;
+  }
+
+  try {
+    await fs.rm(req.file.path, { force: true });
+  } catch (err) {
+    return next(err);
+  }
+
+  if (importError) return next(importError);
+  if (result.error) return invalid(res, result.error);
+  return res.json({ message: 'Import completed', ...result });
+}
+
 module.exports = {
   listAgencies,
   createAgency,
@@ -284,4 +309,5 @@ module.exports = {
   listAgencyNotes,
   updateAgencyFollowUp,
   listOverdueAgencies,
+  importAgencies,
 };

@@ -53,5 +53,13 @@
 - The first Phase 5 full test run found a test assumption about Mongoose's array-default metadata: it is stored as a function. Assistant corrected the assertion. Final `npm test` passed 7 suites and 46 tests.
 - Assistant review found JavaScript would normalize an impossible date like February 30; follow-up validation was tightened to strict ISO calendar dates/date-times or null. The final suite still passed 7 suites and 46 tests.
 - Route tests use mocked Agency query results; legacy document compatibility is covered by Mongoose hydration. No manual Thunder Client test was performed by assistant, no dependencies were added, and no frontend/Phase 6 work was done.
+- User said they had tested all previous-stage changes with Thunder Client and they worked; that verification is user-reported.
+
+## 2026-12-21 — Phase 6 CSV import
+
+- User requested authenticated CSV import, upload constraints/cleanup, row validation and duplicate reporting, role-based ownership, and full backend regression tests; user excluded frontend and Phase 7.
+- Assistant added CSV upload middleware, an import service, controller/route wiring, Multer error responses, and multipart tests using existing dependencies.
+- Initial test runs found a misplaced error-middleware block, an omitted DB-duplicate row in the expected response, cleanup happening after response delivery, and errors returned out of CSV order. Assistant fixed these. Final `npm test` passed 8 suites and 53 tests.
+- Route tests mock Agency database queries and verified request temp-file cleanup. Assistant did not run an import against the live database. No dependency or frontend changes; Phase 7 was not started.
 - User had earlier reported installing MongoDB, configuring `.env`, and running tests personally. In this Phase 2 session, assistant observed `.env` exists but cannot read its values; assistant's `npm start` loaded environment variables and then failed on MongoDB with sandbox `EACCES` at `127.0.0.1:27017`. User did not provide new test output or review/corrections in this phase.
 

@@ -86,16 +86,17 @@
 
 ## Phase 6 — CSV Import
 
-- [ ] Implement upload endpoint using existing upload middleware/dependency.
-- [ ] Enforce file type and size limits.
-- [ ] Parse with `csv-parse` if already installed.
-- [ ] Validate headers and individual rows.
-- [ ] Reuse website normalization from manual agency creation.
-- [ ] Detect duplicates in database and within the uploaded file.
-- [ ] Handle unique-index race conditions.
-- [ ] Assign owner according to authenticated role and documented policy.
-- [ ] Return row-level import results.
+- [x] Implement upload endpoint using existing upload middleware/dependency.
+- [x] Enforce file type and size limits.
+- [x] Parse with `csv-parse` if already installed.
+- [x] Validate headers and individual rows.
+- [x] Reuse website normalization from manual agency creation.
+- [x] Detect duplicates in database and within the uploaded file.
+- [x] Handle unique-index race conditions.
+- [x] Assign owner according to authenticated role and documented policy.
+- [x] Return row-level import results.
 - [ ] Implement CSV upload and results UI.
+- [x] Run the full backend suite (8 suites, 53 tests passed on 2026-12-21).
 
 ## Phase 7 — Search, Filters, and Dashboard
 
