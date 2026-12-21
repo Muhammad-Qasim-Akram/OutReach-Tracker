@@ -25,7 +25,7 @@ describe('backend foundation', () => {
       .set('Access-Control-Request-Method', 'GET');
 
     expect(malformedJson.status).toBe(400);
-    expect(malformedJson.body.error).toEqual(expect.any(String));
+    expect(malformedJson.body).toEqual({ error: 'Invalid request' });
     expect(response.headers['access-control-allow-origin']).toBe('*');
     expect(response.status).toBe(204);
   });

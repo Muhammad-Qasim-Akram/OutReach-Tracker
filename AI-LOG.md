@@ -7,3 +7,51 @@
 - User reports installing MongoDB locally, setting the connection string in `.env`, and running the test personally. The test result and any output were not provided in chat, so they are not independently verified here.
 - User's independent setup and test run were not assistant-written or assistant-verified. No code review, challenge, or correction of the assistant's implementation was reported in this exchange.
 
+## 2026-12-21 — Phase 2 auth
+
+- User asked for the Phase 2 User model, auth routes and middleware, role guards, and focused tests, while excluding agency CRUD, CSV, and frontend work.
+- Assistant added the User model, auth routes and middleware, role guards, auth/model tests, and JWT keys in `.env.example`; updated `app.js`, centralized error output, `TASKS.md`, and `REPORT.md`. No packages were installed.
+- Assistant's final `npm test` run passed 3 suites and 12 tests.
+- Assistant's review caught that `isActive` has Mongoose `select: false`; assistant amended the auth query to explicitly select it and added a regression assertion. The first model test run emitted a Mongoose `validateSync()` deprecation warning; assistant changed the test to async validation.
+- The final test caught that Express marks malformed JSON parser errors as exposable, so the initial handler still leaked parser details. Assistant removed pass-through of thrown error messages and reran the suite successfully.
+- `npm test` final result: 3 suites passed, 12 tests passed. Agency model/stage and website-normalization Phase 2 checklist items remain unchecked because the user scoped this request to User/auth; the agency work is recorded as remaining rather than claimed complete.
+- After the sandboxed startup initially failed with loopback `EACCES`, assistant reran `npm start` with permitted loopback access. MongoDB connected, the server listened on port 5000, and `GET /api/health` returned `{"status":"ok","database":"connected"}`. Assistant stopped the server and marked Phase 1 connectivity verified.
+
+## 2026-12-21 — Phase 2 verification review
+
+- User asked to review Phase 2 auth/authorization only, run existing tests, verify login/token/role/hash behavior, inspect for security issues, update task/report results, and not start Phase 3.
+- Assistant inspected the implementation and ran `npm test` with loopback access: 3 suites and 12 tests passed. Coverage includes valid/invalid login, missing/invalid/expired JWTs, protected `/me`, missing/inactive users, associate/lead guards, no signup route, safe user fields, and generic error output.
+- Assistant added an explicit test assertion that a lead is denied the associate-only route and reran `npm test`: 3 suites, 12 tests passed. No product implementation code changed. Assistant found no further security issue; auth route tests mock User DB lookups, so they do not prove login against a real stored account. Assistant updated `TASKS.md` and `REPORT.md` with the result. No Phase 3 work was done.
+- User later reported personally testing the prior phase changes with Thunder Client, including auth and agency behavior; that manual verification is user-reported.
+
+## 2026-12-21 — User seed setup
+
+- User asked whether a seed script/command exists, whether it uses bcrypt and creates two associates plus one lead, and requested a minimal fix if missing. User said the backend is running, MongoDB connects, and `outreach.users` is empty. User asked not to change auth or start Phase 3.
+- Assistant found `server/seed` empty and no seed script in `server/package.json`. Assistant added one `server/seed/users.js` file, the `seed` npm script, README development credentials/command, and two seed unit tests. The existing auth implementation was not changed and no package was added.
+- `npm test` passed 4 suites, 14 tests; `node --check seed/users.js` passed. Tests verify two associates, one lead, matching bcrypt hashes, and skipping existing users. Assistant did not run the seed against the user's database; no records were created in this session.
+- Assistant's code and credentials were not reported as personally reviewed or tested by the user in this turn. No user modifications or corrections were reported.
+
+## 2026-12-21 — Phase 3 agency APIs
+
+- User asked for Agency model and CRUD APIs with associate/lead ownership isolation, normalized unique websites, validation, tests, and no Phase 4/frontend work. User also reported that they had fixed the earlier auth configuration issue and manually tested login/logout with Thunder Client; those manual test results were user-reported, not observed by assistant.
+- Assistant added the Agency model, website normalizer, agency controller/routes, route registration, and model/API tests. The normalizer collapses scheme, leading `www.`, trailing slash, and fragment while preserving path/query. Assistant documented that policy and checked Phase 2/3 items in `TASKS.md` after verification.
+- First full test run failed because the create response returned the pre-population variable; assistant fixed the handler to return the result of `populate()`. Final `npm test`: 6 suites and 27 tests passed.
+- Assistant connected to the configured MongoDB to initialize/inspect the agency index and observed `normalizedWebsite_1` with `unique: true`. No agency documents were created. The full suite covers auth and agencies using mocked User/Agency query behavior; live DB verification was for the unique index only.
+- No package was added. No Phase 4 work was done.
+
+## 2026-12-21 — Phase 4 pipeline/history
+
+- User asked for stage transitions and history with ownership, atomic updates, stale-write protection, tests, no frontend or Phase 5 work. User also reported that they tested prior stage changes with Thunder Client.
+- Assistant added the stage-history subdocument, transition/history API handlers, route registration, and focused tests. Existing CRUD update validation rejects all unsupported fields, including `stageHistory`, so ordinary updates cannot edit audit history.
+- The first full test run after adding Phase 4 behavior passed 6 suites and 33 tests. The suite covers both roles, actors/timestamps, invalid/missing/same stage, 404/401, stale conditional update 409, legacy history default, existing CRUD, and auth. No Phase 5 or frontend work was done.
+- Assistant used the behavior as written and tested it; the user had not yet reported reviewing the Phase 4 implementation.
+
+## 2026-12-21 — Phase 5 notes/follow-ups
+
+- User asked for notes, follow-up dates, and overdue backend endpoints, full-suite tests, CRUD/history regression checks, and no frontend or Phase 6 work. User reported they had tested prior-stage changes with Thunder Client; this is user-reported, not assistant-observed.
+- Assistant extended Agency with notes and nullable follow-up date, added note create/list, follow-up update, and overdue routes, and added focused tests. Existing CRUD allowlisting blocks notes/follow-up mutations via ordinary PUT; tests cover this.
+- The first Phase 5 full test run found a test assumption about Mongoose's array-default metadata: it is stored as a function. Assistant corrected the assertion. Final `npm test` passed 7 suites and 46 tests.
+- Assistant review found JavaScript would normalize an impossible date like February 30; follow-up validation was tightened to strict ISO calendar dates/date-times or null. The final suite still passed 7 suites and 46 tests.
+- Route tests use mocked Agency query results; legacy document compatibility is covered by Mongoose hydration. No manual Thunder Client test was performed by assistant, no dependencies were added, and no frontend/Phase 6 work was done.
+- User had earlier reported installing MongoDB, configuring `.env`, and running tests personally. In this Phase 2 session, assistant observed `.env` exists but cannot read its values; assistant's `npm start` loaded environment variables and then failed on MongoDB with sandbox `EACCES` at `127.0.0.1:27017`. User did not provide new test output or review/corrections in this phase.
+

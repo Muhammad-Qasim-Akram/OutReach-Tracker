@@ -7,10 +7,18 @@ function errorHandler(err, req, res, next) {
     return next(err);
   }
 
+  if (err.code === 11000) {
+    return res.status(409).json({ error: 'An agency with this normalized website already exists' });
+  }
+
+  if (err.name === 'ValidationError') {
+    return res.status(400).json({ error: 'Invalid agency data' });
+  }
+
   const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 600
     ? err.status
     : 500;
-  const message = status === 500 ? 'Internal server error' : err.message;
+  const message = status === 500 ? 'Internal server error' : 'Invalid request';
 
   return res.status(status).json({ error: message });
 }

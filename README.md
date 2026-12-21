@@ -60,7 +60,27 @@ Document the exact variables required by the implementation here after inspectin
 
 ## Database Seed
 
-Document the actual seed command and development-only test credentials after the seed script is implemented. Seed accounts must not be used in production.
+Run from the `server/` directory with `MONGODB_URI` configured in `server/.env`:
+
+```bash
+npm run seed
+```
+
+The script creates missing users and leaves existing users unchanged. It hashes passwords with `bcryptjs` and is safe to rerun.
+
+Development-only credentials:
+
+| Role | Email | Password |
+|---|---|---|
+| Associate | `associate.one@example.test` | `AssociateDemo#2026` |
+| Associate | `associate.two@example.test` | `AssociateDemo2#2026` |
+| Lead | `lead@example.test` | `LeadDemo#2026` |
+
+These accounts and passwords are for local development only. Do not use them in production.
+
+## Website Duplicate Policy
+
+Agency websites are parsed as HTTP or HTTPS URLs. The normalized duplicate key ignores the scheme, a leading `www.`, trailing slashes, and fragments; it lowercases the host while preserving the path and query. For example, `http://www.example.com/` and `https://example.com` share a key, while different paths or queries remain distinct.
 
 ## Tests
 

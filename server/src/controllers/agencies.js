@@ -1,0 +1,287 @@
+const mongoose = require('mongoose');
+const Agency = require('../models/Agency');
+const agencyStages = require('../utils/agencyStages');
+const { normalizeWebsite } = require('../utils/normalizeWebsite');
+
+const agencyFields = ['name', 'website', 'country', 'contactName', 'contactEmail'];
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function invalid(res, message) {
+  return res.status(400).json({ error: message });
+}
+
+function validateAgencyInput(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { error: 'Agency details are required' };
+  }
+
+  const unsupported = Object.keys(body).find((key) => !agencyFields.includes(key));
+  if (unsupported) {
+    return { error: `Unsupported or server-managed field: ${unsupported}` };
+  }
+
+  const values = {};
+  for (const field of agencyFields) {
+    if (typeof body[field] !== 'string' || !body[field].trim()) {
+      return { error: `${field} is required` };
+    }
+    values[field] = body[field].trim();
+  }
+
+  values.contactEmail = values.contactEmail.toLowerCase();
+  if (!emailPattern.test(values.contactEmail)) {
+    return { error: 'contactEmail must be a valid email address' };
+  }
+
+  try {
+    values.normalizedWebsite = normalizeWebsite(values.website);
+  } catch (err) {
+    return { error: err.message };
+  }
+
+  return { values };
+}
+
+function ownerFilter(req) {
+  return req.user.role === 'lead' ? {} : { owner: req.user._id };
+}
+
+function validId(id) {
+  return mongoose.isObjectIdOrHexString(id);
+}
+
+function parseFollowUpDate(value) {
+  if (typeof value !== 'string') return null;
+
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2}))?$/);
+  if (!match) return null;
+
+  const [, year, month, day] = match;
+  const calendarDate = new Date(`${year}-${month}-${day}T00:00:00.000Z`);
+  if (calendarDate.getUTCFullYear() !== Number(year)
+    || calendarDate.getUTCMonth() !== Number(month) - 1
+    || calendarDate.getUTCDate() !== Number(day)) {
+    return null;
+  }
+
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+async function listAgencies(req, res, next) {
+  try {
+    const agencies = await Agency.find(ownerFilter(req))
+      .sort({ createdAt: -1 })
+      .populate('owner', 'name email role');
+    return res.json({ agencies });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function createAgency(req, res, next) {
+  const result = validateAgencyInput(req.body);
+  if (result.error) return invalid(res, result.error);
+
+  try {
+    const created = await Agency.create({ ...result.values, owner: req.user._id });
+    const agency = await created.populate('owner', 'name email role');
+    return res.status(201).json({ agency });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function getAgency(req, res, next) {
+  if (!validId(req.params.id)) return invalid(res, 'Invalid agency id');
+
+  try {
+    const agency = await Agency.findOne({ _id: req.params.id, ...ownerFilter(req) })
+      .populate('owner', 'name email role');
+    if (!agency) return res.status(404).json({ error: 'Agency not found' });
+    return res.json({ agency });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function updateAgency(req, res, next) {
+  if (!validId(req.params.id)) return invalid(res, 'Invalid agency id');
+  const result = validateAgencyInput(req.body);
+  if (result.error) return invalid(res, result.error);
+
+  try {
+    const agency = await Agency.findOneAndUpdate(
+      { _id: req.params.id, ...ownerFilter(req) },
+      result.values,
+      { new: true, runValidators: true },
+    ).populate('owner', 'name email role');
+    if (!agency) return res.status(404).json({ error: 'Agency not found' });
+    return res.json({ agency });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function deleteAgency(req, res, next) {
+  if (!validId(req.params.id)) return invalid(res, 'Invalid agency id');
+
+  try {
+    const agency = await Agency.findOneAndDelete({ _id: req.params.id, ...ownerFilter(req) });
+    if (!agency) return res.status(404).json({ error: 'Agency not found' });
+    return res.json({ message: 'Agency deleted' });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function changeAgencyStage(req, res, next) {
+  if (!validId(req.params.id)) return invalid(res, 'Invalid agency id');
+
+  try {
+    const filter = { _id: req.params.id, ...ownerFilter(req) };
+    const current = await Agency.findOne(filter);
+    if (!current) return res.status(404).json({ error: 'Agency not found' });
+
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)
+      || Object.keys(body).some((key) => key !== 'stage')
+      || typeof body.stage !== 'string' || !agencyStages.includes(body.stage)) {
+      return invalid(res, 'A valid stage is required');
+    }
+    if (body.stage === current.stage) {
+      return invalid(res, 'Agency is already in that stage');
+    }
+
+    const changedAt = new Date();
+    const agency = await Agency.findOneAndUpdate(
+      { ...filter, stage: current.stage },
+      {
+        $set: { stage: body.stage },
+        $push: {
+          stageHistory: {
+            from: current.stage,
+            to: body.stage,
+            changedBy: req.user._id,
+            changedAt,
+          },
+        },
+      },
+      { new: true, runValidators: true },
+    ).populate('owner', 'name email role');
+
+    if (!agency) {
+      return res.status(409).json({ error: 'Agency stage changed concurrently; reload and retry' });
+    }
+    return res.json({ agency });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function getAgencyHistory(req, res, next) {
+  if (!validId(req.params.id)) return invalid(res, 'Invalid agency id');
+
+  try {
+    const agency = await Agency.findOne({ _id: req.params.id, ...ownerFilter(req) });
+    if (!agency) return res.status(404).json({ error: 'Agency not found' });
+    return res.json({ history: agency.stageHistory || [] });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function addAgencyNote(req, res, next) {
+  if (!validId(req.params.id)) return invalid(res, 'Invalid agency id');
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)
+    || Object.keys(body).length !== 1 || !Object.hasOwn(body, 'content')
+    || typeof body.content !== 'string') {
+    return invalid(res, 'A note content string is required');
+  }
+
+  const content = body.content.trim();
+  if (!content) return invalid(res, 'Note content cannot be empty');
+  if (content.length > 2000) return invalid(res, 'Note content cannot exceed 2000 characters');
+
+  try {
+    const agency = await Agency.findOneAndUpdate(
+      { _id: req.params.id, ...ownerFilter(req) },
+      { $push: { notes: { content, createdBy: req.user._id } } },
+      { new: true, runValidators: true },
+    );
+    if (!agency) return res.status(404).json({ error: 'Agency not found' });
+    return res.status(201).json({ note: agency.notes[agency.notes.length - 1] });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function listAgencyNotes(req, res, next) {
+  if (!validId(req.params.id)) return invalid(res, 'Invalid agency id');
+
+  try {
+    const agency = await Agency.findOne({ _id: req.params.id, ...ownerFilter(req) });
+    if (!agency) return res.status(404).json({ error: 'Agency not found' });
+    return res.json({ notes: agency.notes || [] });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function updateAgencyFollowUp(req, res, next) {
+  if (!validId(req.params.id)) return invalid(res, 'Invalid agency id');
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)
+    || Object.keys(body).length !== 1 || !Object.hasOwn(body, 'followUpDate')) {
+    return invalid(res, 'followUpDate must be a valid date or null');
+  }
+
+  let followUpDate = null;
+  if (body.followUpDate !== null) {
+    followUpDate = parseFollowUpDate(body.followUpDate);
+    if (!followUpDate) {
+      return invalid(res, 'followUpDate must be a valid date or null');
+    }
+  }
+
+  try {
+    const agency = await Agency.findOneAndUpdate(
+      { _id: req.params.id, ...ownerFilter(req) },
+      { $set: { followUpDate } },
+      { new: true, runValidators: true },
+    ).populate('owner', 'name email role');
+    if (!agency) return res.status(404).json({ error: 'Agency not found' });
+    return res.json({ agency });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function listOverdueAgencies(req, res, next) {
+  try {
+    const agencies = await Agency.find({
+      ...ownerFilter(req),
+      followUpDate: { $lt: new Date() },
+    })
+      .sort({ followUpDate: 1 })
+      .populate('owner', 'name email role');
+    return res.json({ agencies });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = {
+  listAgencies,
+  createAgency,
+  getAgency,
+  updateAgency,
+  deleteAgency,
+  changeAgencyStage,
+  getAgencyHistory,
+  addAgencyNote,
+  listAgencyNotes,
+  updateAgencyFollowUp,
+  listOverdueAgencies,
+};

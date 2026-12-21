@@ -30,54 +30,59 @@
 - [x] Add/verify health endpoint.
 - [x] Add centralized 404 and error handling.
 - [x] Configure JSON parsing and CORS.
-- [ ] Verify successful server startup and live database connection (blocked: no MongoDB instance available; memory-server binary download was stopped).
+- [x] Verify successful server startup and live database connection.
 
 ## Phase 2 — Models and Authentication
 
-- [ ] Implement/verify User model and role values.
-- [ ] Implement/verify Agency model and stage values.
-- [ ] Add normalized website field and unique index.
-- [ ] Implement website normalization helper.
-- [ ] Implement password hashing and login.
-- [ ] Implement JWT authentication middleware.
-- [ ] Implement role/ownership authorization.
-- [ ] Implement logout and current-user endpoint.
-- [ ] Verify password hashes are never returned.
+- [x] Implement/verify User model and role values.
+- [x] Implement/verify Agency model and stage values.
+- [x] Add normalized website field and unique index.
+- [x] Implement website normalization helper.
+- [x] Implement password hashing and login.
+- [x] Implement JWT authentication middleware.
+- [x] Implement associate/lead role authorization guards.
+- [x] Implement agency ownership authorization with Phase 3 agency operations.
+- [x] Implement stateless logout and current-user endpoint.
+- [x] Verify password hashes are never returned.
+- [x] Re-run Phase 2 authentication and authorization tests (3 suites, 12 tests passed on 2026-12-21).
 
 ## Phase 3 — Agency CRUD and Authorization
 
-- [ ] Create agency with server-assigned owner.
-- [ ] List agencies with role-scoped query.
-- [ ] Read agency details with ownership enforcement.
-- [ ] Update permitted agency fields.
-- [ ] Delete agency with ownership enforcement.
-- [ ] Prevent mass assignment of owner, stage history, and system fields.
-- [ ] Handle duplicate website and database duplicate-key errors.
-- [ ] Verify associate cross-owner requests return 404.
-- [ ] Verify lead access across the team.
+- [x] Create agency with server-assigned owner.
+- [x] List agencies with role-scoped query.
+- [x] Read agency details with ownership enforcement.
+- [x] Update permitted agency fields.
+- [x] Delete agency with ownership enforcement.
+- [x] Prevent mass assignment of owner, stage history, and system fields.
+- [x] Handle duplicate website and database duplicate-key errors.
+- [x] Verify associate cross-owner requests return 404.
+- [x] Verify lead access across the team.
+- [x] Run the full backend test suite (6 suites, 27 tests passed on 2026-12-21).
 
 ## Phase 4 — Pipeline and History
 
-- [ ] Implement valid stage transition endpoint.
-- [ ] Record previous stage, new stage, actor, and timestamp.
-- [ ] Make stage update and history append atomic.
-- [ ] Protect against concurrent transition inconsistencies.
-- [ ] Avoid history entries for same-stage updates.
+- [x] Implement valid stage transition endpoint.
+- [x] Record previous stage, new stage, actor, and timestamp.
+- [x] Make stage update and history append atomic.
+- [x] Protect against concurrent transition inconsistencies.
+- [x] Avoid history entries for same-stage updates.
+- [x] Add ownership-scoped agency stage history endpoint.
 - [ ] Implement pipeline UI and stage selector.
 - [ ] Add drag-and-drop only if it can be implemented cleanly with the existing stack.
 - [ ] Display agency stage history.
 
 ## Phase 5 — Notes and Follow-ups
 
-- [ ] Implement add-note endpoint.
-- [ ] Implement notes listing.
-- [ ] Record note author and timestamp.
-- [ ] Enforce agency access on note operations.
-- [ ] Implement follow-up date update.
-- [ ] Implement overdue endpoint.
-- [ ] Include overdue agencies from all stages.
-- [ ] Sort overdue records oldest first.
+- [x] Implement add-note endpoint.
+- [x] Implement notes listing.
+- [x] Record note author and timestamp.
+- [x] Enforce agency access on note operations.
+- [x] Implement follow-up date update.
+- [x] Implement overdue endpoint.
+- [x] Include overdue agencies from all stages.
+- [x] Sort overdue records oldest first.
 - [ ] Implement notes and overdue UI.
+- [x] Run full backend suite and confirm prior CRUD, history, and legacy compatibility (7 suites, 46 tests passed on 2026-12-21).
 
 ## Phase 6 — CSV Import
 

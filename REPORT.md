@@ -9,7 +9,7 @@
 **Status:** In progress  
 **Frontend:** Existing React/Vite scaffold  
 **Backend:** Existing Node.js/Express scaffold  
-**Database:** Mongoose connection configured; live connectivity pending  
+**Database:** Mongoose connection and live health check verified  
 **Last updated:** 2026-12-21
 
 ## Existing Repository Baseline
@@ -37,11 +37,11 @@ Recommended next step: Phase 1, add the minimal Express app/startup and configur
 | Area | Status | Verification |
 |---|---|---|
 | Existing scaffold inspection | Complete | Read-only Phase 0 audit; no runtime checks |
-| Backend foundation | In progress | `npm test` passed (3 tests); live MongoDB unavailable |
-| Models and authentication | Not started | Not run |
-| Agency CRUD and authorization | Not started | Not run |
-| Pipeline and history | Not started | Not run |
-| Notes and follow-ups | Not started | Not run |
+| Backend foundation | Complete | `npm test` passed (3 tests); `npm start` connected and `/api/health` returned connected |
+| Models and authentication | Complete | `npm test` passed (6 suites, 27 tests); Agency unique index confirmed in MongoDB |
+| Agency CRUD and authorization | Complete | `npm test` passed (6 suites, 27 tests); live `normalizedWebsite_1` index is unique |
+| Pipeline and history | Backend complete; UI not in scope | `npm test` passed (6 suites, 33 tests) |
+| Notes and follow-ups | Backend complete; UI not in scope | `npm test` passed (7 suites, 46 tests) |
 | CSV import | Not started | Not run |
 | Search and dashboard | Not started | Not run |
 | Frontend completion | Not started | Not run |
@@ -79,6 +79,162 @@ Adjusted the malformed JSON test to assert the returned error shape, since Expre
 
 **Remaining work:**  
 Provide an available MongoDB instance and verify successful `npm start`, database connectivity, and `/api/health` returning 200 before marking Phase 1 complete.
+
+### Session 3 — 2026-12-21
+
+**Task / Phase:**  
+Phase 2 — User model and authentication/authorization
+
+**Changes made:**  
+Added the Mongoose User model, bearer-token login/me/logout routes, JWT authentication middleware, associate/lead role guards, and focused model/auth tests. Added JWT environment keys to `server/.env.example` and made centralized errors return safe messages. Updated the Phase 2 checklist for verified work.
+
+**Important decision:**  
+Authentication uses bearer tokens because the repository had no cookie storage. Logout tells the client to discard its token; it does not claim server-side revocation. `isActive` was added as a system-managed field so middleware can reject inactive accounts.
+
+**Commands and checks actually run:**
+```text
+npm test (final run passed: 3 suites, 12 tests)
+npm start (loaded .env; MongoDB connect failed with EACCES 127.0.0.1:27017)
+```
+
+**Result:**  
+Login validation, bcrypt password checks, expiring JWT issuance, missing/invalid/expired token rejection, missing/inactive account rejection, safe `/me` response, role guards, stateless logout response, no signup route, model normalization/role validation, and generic error responses are covered. `npm test` passed 3 suites and 12 tests. A subsequent permitted `npm start` connected to MongoDB, listened on port 5000, and `/api/health` returned `{"status":"ok","database":"connected"}`. Agency ownership enforcement remains in Phase 3.
+
+**Issue and investigation:**  
+Review found that Mongoose's `select: false` on `isActive` would otherwise hide it from the auth lookup and cause active users to be rejected. The middleware query was changed to explicitly include `+isActive`, and a test asserts that projection. The first test run also emitted a Mongoose `validateSync()` deprecation warning; the model test now uses async validation. A later test caught that Express marks malformed JSON errors as exposable; the error handler was changed to return a generic 400 message for all thrown client errors.
+
+**Fix and verification:**  
+The auth projection and model validation test were corrected. The malformed JSON check then caught a parser detail leak; after removing pass-through of thrown error messages, the final `npm test` passed 3 suites and 12 tests.
+
+**Remaining work:**  
+Phase 2's Agency model/stage values and website normalization/index were outside the requested User/auth scope and remain unchecked. Phase 3 still needs agency ownership enforcement; no agency feature was added here.
+
+### Session 4 — 2026-12-21
+
+**Task / Phase:**  
+Phase 2 verification review only
+
+**Changes made:**  
+Added an explicit assertion that a lead is denied the associate-only route. No product implementation code changed. Recorded the completed test result in `TASKS.md` and this review.
+
+**Commands and checks actually run:**
+```text
+npm test (passed: 3 suites, 12 tests)
+```
+
+**Result:**  
+Existing tests verify valid and invalid credentials, missing/invalid/expired JWTs, protected `/me` access, inactive/missing users, associate and lead allowed/denied role checks, role input not overriding the database role, safe user responses without `passwordHash`, and stateless logout messaging. Security review found no further product-code issue requiring a fix. Auth route tests mock the User database queries; they do not exercise login against a live user record.
+
+**Remaining work:**  
+Phase 2 and Phase 3 checks are now recorded in Session 5. No Phase 4 work was started.
+
+### Session 6 — 2026-12-21
+
+**Task / Phase:**  
+Phase 3 — Agency model and CRUD APIs
+
+**Changes made:**  
+Added the Agency model, website normalizer, authenticated CRUD routes/controller, and agency/model tests. Mounted `/api/agencies`, added duplicate-key and Mongoose validation error responses, and documented the URL duplicate policy. No frontend, CSV, pipeline history, notes, or follow-up work was added.
+
+**Important decision:**  
+The normalized key ignores HTTP versus HTTPS, one leading `www.`, trailing slashes, and fragments; hostname casing is normalized. Path and query remain part of the key. Owner scoping is in MongoDB filters, with all non-lead roles restricted to their own owner ID.
+
+**Commands and checks actually run:**
+```text
+npm test (final run passed: 6 suites, 27 tests)
+MongoDB index inspection with Agency.init() (normalizedWebsite_1 found with unique: true)
+```
+
+**Result:**  
+Tests cover create/default stage/server owner, lead ownership on create, associate/lead list and detail access, cross-associate 404 on read/update/delete, allowed lead update/delete, duplicate-key 409, invalid fields/URL/email/ID, protected field rejection, unauthenticated 401, model stage/email validation, normalization, and schema index declaration. The live database reports `normalizedWebsite_1` with `unique: true`.
+
+**Issue and investigation:**  
+The first test run found the create handler returned the pre-population variable rather than the populated document. The handler now returns the document returned by `populate()`; the test then passed. No auth code regression was found.
+
+**Fix and verification:**  
+After the response fix and additional lead/protected-field assertions, the complete backend suite passed: 6 suites, 27 tests.
+
+**Remaining work:**  
+Phase 4 stage transition/history, Phase 5 notes/follow-ups, CSV, search/filtering, and frontend work remain unimplemented.
+
+### Session 7 — 2026-12-21
+
+**Task / Phase:**  
+Phase 4 — Pipeline management and stage history
+
+**Changes made:**  
+Added `stageHistory` subdocuments to Agency, atomic stage transition and ownership-scoped history handlers/routes, and tests for transition behavior, conflicts, and legacy documents. No frontend, notes, follow-ups, CSV, search, or drag-and-drop work was added.
+
+**Important decision:**  
+The transition first reads the scoped agency, then updates only if `_id`, owner scope, and the previously observed stage still match. The same MongoDB operation sets the new stage and pushes its audit entry, so a concurrent stale transition cannot append an incorrect `from` value. Existing documents without `stageHistory` are treated as empty history.
+
+**Commands and checks actually run:**
+```text
+npm test (final run passed: 6 suites, 33 tests)
+```
+
+**Result:**  
+The full backend suite passed. Tests cover associate and lead transitions, recorded `from`/`to`/actor/time, invalid/missing/same-stage requests, cross-associate 404, unauthenticated 401, blocked history updates, stale conditional-update conflict, legacy hydration, and prior CRUD/auth behavior.
+
+**Issue and investigation:**  
+None observed in Phase 4 verification.
+
+**Fix and verification:**  
+After adding the transition and legacy tests, `npm test` passed 6 suites and 33 tests.
+
+**Remaining work:**  
+The Phase 4 frontend pipeline/stage selector and visible history UI remain unchecked because frontend work was explicitly excluded. Phase 5 and later work remain untouched.
+
+### Session 8 — 2026-12-21
+
+**Task / Phase:**  
+Phase 5 — Notes and follow-up management
+
+**Changes made:**  
+Added note and follow-up fields to Agency; added authenticated, ownership-scoped note add/list, follow-up update, and overdue handlers/routes. Extended tests for append-only notes, follow-up set/update/clear, overdue scoping/order, and legacy defaults. Existing agency update validation already rejects unsupported `notes` and `followUpDate` fields; tests now verify that guard. No frontend, CSV, search, analytics, or drag-and-drop work was added.
+
+**Important decision:**  
+Notes use `$push` so previous notes are preserved and the author comes only from `req.user`. Follow-up updates use a `$set` containing only `followUpDate`. Overdue uses a database `$lt` Date predicate and ascending sort without a stage filter, so null/missing dates do not match and every stage can appear.
+
+**Commands and checks actually run:**
+```text
+npm test (final run passed: 7 suites, 46 tests)
+```
+
+**Result:**  
+Tests cover trimmed/required/max-length note content, creator identity, note preservation and empty legacy notes, associate/lead access and cross-associate 404s, follow-up set/update/clear and invalid/extra input, overdue query scope and sort, empty overdue results, protected-field mutation rejection, 401 checks, and prior CRUD/stage/auth behavior. Legacy documents hydrate with empty notes/stage history and null follow-up date.
+
+**Issue and investigation:**  
+The first model test expected Mongoose's array default metadata to be a literal array. Mongoose stores it as a default function; the assertion was corrected to call that function, and legacy hydration separately verifies the resulting empty array. Review also found JavaScript normalizes impossible dates such as February 30; follow-up validation now checks strict ISO calendar dates/date-times before constructing the stored `Date`.
+
+**Fix and verification:**  
+After correcting the assertion and adding an impossible-date rejection case, `npm test` passed all 7 suites and 46 tests. Tests use mocked Agency query results for routes; legacy compatibility is verified through Mongoose hydration rather than a persisted old record.
+
+**Remaining work:**  
+The notes and overdue UI remains unchecked because frontend work was explicitly excluded. Phase 6 and later work remain untouched.
+
+### Session 5 — 2026-12-21
+
+**Task / Phase:**  
+User seed setup inspection and focused implementation
+
+**Changes made:**  
+No existing seed script or seed package command was present. Added `server/seed/users.js`, the `npm run seed` script, development-only credentials/setup instructions in README, and seed tests. Authentication implementation was not modified.
+
+**Important decision:**  
+Seed uses the existing `connectDatabase` helper and User model, hashes each new password with `bcryptjs`, skips existing email addresses, and handles duplicate-key races. Existing users are left unchanged. The seed command was not run against the user's database.
+
+**Commands and checks actually run:**
+```text
+npm test (passed: 4 suites, 14 tests)
+node --check seed/users.js (passed)
+```
+
+**Result:**  
+Tests verify the script prepares two associates and one lead, stores bcrypt hashes matching the documented development passwords, and skips existing accounts. No user records were created during this session.
+
+**Remaining work:**  
+From `server/`, run `npm run seed` to create the three development users in the configured database. Do not use these credentials in production. No Phase 3 work was started.
 
 ## Technical Decisions
 
