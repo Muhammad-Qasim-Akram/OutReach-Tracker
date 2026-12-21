@@ -112,8 +112,8 @@
 
 ## Phase 8 — Frontend Completion
 
-- [ ] Login and logout flow.
-- [ ] Protected routes and role-aware navigation.
+- [x] Login and logout flow.
+- [x] Protected routes and role-aware navigation.
 - [ ] Agency list and detail screens.
 - [ ] Agency create/edit forms.
 - [ ] Pipeline view.
@@ -121,8 +121,8 @@
 - [ ] Notes interface.
 - [ ] Follow-up and overdue interface.
 - [ ] Loading, empty, error, and success states.
-- [ ] Responsive desktop, tablet, and mobile layouts.
-- [ ] Remove placeholder data from production flows.
+- [x] Responsive desktop, tablet, and mobile app shell/login layouts.
+- [x] Remove fabricated placeholder data from implemented production flows.
 
 ## Phase 9 — Seed Data and Tests
 

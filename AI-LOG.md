@@ -69,3 +69,9 @@
 - User requested the backend Phase 7 list API, regression verification, and updates to `TASKS.md` and `REPORT.md`; dashboard/frontend work was excluded.
 - Assistant updated the agency list controller and added focused query tests; existing list test was updated for the paginated contract. No user edits or review were reported during this task.
 - The first unapproved-loopback suite run failed with Supertest `EACCES`; rerun with loopback access passed 9 suites and 72 tests. A test initially expected an object query value to stay an object, but Supertest serialized it as a string; the test was changed to send a repeated query key and verified the resulting array is rejected. No extra dependencies or frontend files changed.
+
+## 2026-12-21 — Phase 8 frontend foundation
+
+- User requested a React shell, auth/session flow, login and overview, role-aware routes, styling tokens, and lint/build verification; other CRM views and backend edits were excluded.
+- Assistant replaced the Vite starter screen, added API/session modules and responsive shell styles, and updated the HTML title. Navigation destinations without implemented screens are explicit empty/not-yet-implemented views; no sample CRM records or metrics were added.
+- Initial lint found a Fast Refresh export rule issue; moving the hook to a separate module fixed lint. The first rebuild then found a case-insensitive module path collision on Windows; renaming the hook module resolved it. Final `npm run lint` and `npm run build` both passed. User review or manual browser/API verification was not reported.

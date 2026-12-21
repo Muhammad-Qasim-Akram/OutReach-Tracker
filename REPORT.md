@@ -349,3 +349,11 @@ Complete this section only at the end.
 **Verification:** `npm test -- --runInBand` passed 9 suites and 72 tests. Added focused tests for all search fields and regex escaping, empty search, stage/country/lead owner filters, associate scoping, invalid query values, combined filters, DB sorting/pagination, totals, and authentication. Existing tests for auth, CRUD, stage history, notes/follow-ups, overdue, and CSV import passed in the same run. The first sandbox run was blocked by Supertest loopback `EACCES`; the suite was rerun with loopback access. An initial test case serialized an object query value as a string; it was corrected to use repeated query parameters, which are rejected as a non-string.
 
 **Remaining work:** Dashboard summary/UI and the frontend list consumer remain incomplete and outside this Phase 7 backend request. The current client has no agency-list consumer to align with the new response shape.
+
+## Phase 8 — Frontend foundation and application shell
+
+**Changes:** Replaced the Vite starter screen with a responsive application shell, neutral/lime CSS tokens, login page, overview empty/welcome state, React Router guards, profile/logout control, and lead-only team navigation. Added a small API client using the existing bearer-token API. Session restore calls `/api/auth/me`; login consumes the backend token and user; invalid/expired 401 responses clear the stored token. Logout discards local token state and calls the backend's stateless logout endpoint. Other app destinations show explicit not-yet-implemented states without mock data. API origin is configurable with `VITE_API_URL`, defaulting to `http://localhost:5000`.
+
+**Verification:** In `client/`, `npm run lint` passed and `npm run build` passed. The first lint run found the configured Fast Refresh rule disallows exporting a hook beside a component; the hook/context were moved to `useAuth.js`. A subsequent build found a Windows case-insensitive import-name collision, resolved by using that distinct module name. Final lint and build both passed. No packages or backend files changed.
+
+**Remaining work:** Agency list/detail, create/edit forms, pipeline, CSV import, notes, follow-ups/overdue, and live data states are not implemented in this phase. The backend API origin may need `VITE_API_URL` configured outside local development.
