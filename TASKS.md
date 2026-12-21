@@ -24,13 +24,13 @@
 
 ## Phase 1 — Backend Foundation
 
-- [ ] Confirm Express app and server startup.
-- [ ] Configure environment variables using existing conventions.
-- [ ] Configure MongoDB connection.
-- [ ] Add/verify health endpoint.
-- [ ] Add centralized 404 and error handling.
-- [ ] Configure JSON parsing and CORS.
-- [ ] Verify server startup and database connection.
+- [x] Confirm Express app and server startup wiring (successful startup awaits MongoDB; missing configuration fails clearly).
+- [x] Configure environment variables using existing conventions (`dotenv`, `.env.example`).
+- [x] Configure MongoDB connection.
+- [x] Add/verify health endpoint.
+- [x] Add centralized 404 and error handling.
+- [x] Configure JSON parsing and CORS.
+- [ ] Verify successful server startup and live database connection (blocked: no MongoDB instance available; memory-server binary download was stopped).
 
 ## Phase 2 — Models and Authentication
 
