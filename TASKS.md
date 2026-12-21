@@ -117,7 +117,7 @@
 - [x] Agency list and detail screens.
 - [x] Agency create/edit forms.
 - [x] Pipeline view.
-- [ ] CSV import flow.
+- [x] CSV import flow.
 - [x] Notes interface.
 - [x] Follow-up and overdue interface.
 - [x] Loading, empty, error, and success states for agency management, pipeline, notes, and follow-up flows.

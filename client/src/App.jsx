@@ -4,6 +4,7 @@ import { AuthProvider } from './AuthContext';
 import { useAuth } from './useAuth';
 import { AgencyDetailPage, AgencyFormPage, AgencyListPage } from './AgencyPages';
 import { OverduePage, PipelinePage } from './AgencyWorkflow';
+import CsvImportPage from './CsvImportPage';
 import './App.css';
 
 const navigation = [
@@ -165,7 +166,7 @@ function AppRoutes() {
         <Route path="agencies/:id" element={<AgencyDetailPage />} />
         <Route path="pipeline" element={<PipelinePage />} />
         <Route path="follow-ups" element={<OverduePage />} />
-        <Route path="import" element={<PendingPage title="CSV import" />} />
+        <Route path="import" element={<CsvImportPage />} />
         <Route element={<LeadRoute />}><Route path="team" element={<PendingPage title="Team overview" />} /></Route>
       </Route>
     </Route>

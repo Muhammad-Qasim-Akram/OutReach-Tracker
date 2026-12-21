@@ -2,6 +2,7 @@
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #171916;
   background: #f6f7f4;
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -29,8 +30,29 @@
 }
 * { box-sizing: border-box; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--canvas); color: var(--ink); }
-button, input { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--lime-deep); outline-offset: 3px; }
+select {
+  appearance: none;
+  min-height: 40px;
+  padding: 0 36px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2357604f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 130ms ease, box-shadow 130ms ease, background-color 130ms ease;
+}
+select:hover:not(:disabled) { border-color: #aeb99b; background-color: #fcfdfb; }
+select:focus-visible { border-color: #91b83c; outline: 3px solid rgb(169 214 61 / 27%); outline-offset: 1px; box-shadow: 0 0 0 1px #91b83c; }
+select:disabled { cursor: wait; opacity: .62; }
+select option { padding: 9px 12px; background: #fff; color: #252a22; }
+select option:checked { background: #edf4e2; color: #344719; }
+select::-ms-expand { display: none; }
 ::selection { background: var(--lime); color: var(--ink); }

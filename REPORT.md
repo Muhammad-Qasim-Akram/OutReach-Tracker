@@ -373,3 +373,17 @@ Complete this section only at the end.
 **Verification:** In `client/`, `npm run lint` passed and `npm run build` passed. No live API/browser flow was manually exercised. The UI displays author/actor IDs when those endpoints return IDs rather than populated user names.
 
 **Remaining work:** CSV import UI and dashboard metrics remain incomplete. Client behavior with production API hosting and real multi-user data has not been manually verified.
+
+## CSV import frontend
+
+**Changes:** Added the authenticated `/import` page with `.csv` picker, selected filename/size, required header example, 5 MB client-side size guard, submit lock/loading state, and ability to select another file after completion. Uploads use `FormData` field `file`; the shared API client attaches the bearer token and leaves multipart `Content-Type` unset for the browser boundary. The page renders the backend `message`, `summary` counts, and row/reason errors. No CSV parsing, backend edits, dependencies, or fabricated results were added.
+
+**Verification:** In `client/`, `npm run lint` passed and `npm run build` passed. No browser or live upload was manually tested.
+
+**Remaining work:** No import-specific UI test suite is configured. The server remains responsible for MIME/type checks, CSV parsing, row validation, and duplicate handling.
+
+## Dropdown styling polish
+
+**Changes:** Applied a shared CSS treatment to native selects across agency filters and pipeline stage controls: custom chevron, neutral surface/border, lime focus ring, hover/disabled feedback, and coordinated option colors. No interaction behavior or dependencies changed.
+
+**Verification:** No commands or browser checks were run for this styling-only request.

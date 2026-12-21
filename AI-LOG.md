@@ -87,3 +87,14 @@
 - User requested six-stage management, visible stage history, append-only notes, follow-up set/clear, overdue view, and client lint/build verification without backend or dependency changes.
 - Assistant added pipeline, history, notes, follow-up editor, and overdue views using the existing API client. Failed stage transitions trigger a server refresh; if refresh also fails, that agency is shown as unconfirmed rather than retaining the old stage as authoritative. Existing server ownership scope is used on every request.
 - Final `npm run lint` and `npm run build` passed. No live API/browser interaction or user manual verification was reported. Backend responses provide user IDs for note authors/stage actors, so the UI shows those IDs unless populated fields are available.
+
+## 2026-12-21 — CSV import frontend
+
+- User requested the CSV upload page, multipart field `file`, bearer auth, 5 MB limit, server result rendering, client lint/build, and no backend/dependency changes.
+- Assistant added the `/import` upload form and results view and adjusted the shared API client to avoid overriding the browser-generated multipart boundary for `FormData`.
+- `npm run lint` and `npm run build` both passed. No live upload or browser walkthrough was performed; the user did not report manual verification.
+
+## 2026-12-21 — Dropdown styling polish
+
+- User asked to make the site’s plain dropdowns match the existing CRM design using CSS.
+- Assistant added a shared custom select skin and adjusted compact pipeline/filter sizing; native select behavior was retained. No tests or browser checks were requested or run.

@@ -15,7 +15,7 @@
 .pipeline-card > p span { color: #a1a69d; }
 .pipeline-card > small { color: #868d81; font-size: .68rem; }
 .pipeline-card > label { display: grid; gap: 5px; margin-top: 2px; color: #767e70; font-size: .68rem; font-weight: 650; }
-.pipeline-card select { width: 100%; height: 32px; padding: 0 7px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #32382e; font-size: .73rem; }
+.pipeline-card select { width: 100%; min-height: 32px; height: 32px; padding: 0 27px 0 8px; border: 1px solid var(--line); border-radius: 6px; background-color: #fff; background-position: right 6px center; background-size: 14px; color: #32382e; font-size: .73rem; }
 .pipeline-card select:disabled { cursor: wait; opacity: .65; }
 .pipeline-column-empty { margin: 5px 2px; padding: 17px 8px; color: #848b80; font-size: .73rem; text-align: center; }
 .workflow-loading { display: flex; min-height: 330px; align-items: center; justify-content: center; gap: 10px; color: var(--ink-soft); font-size: .87rem; }

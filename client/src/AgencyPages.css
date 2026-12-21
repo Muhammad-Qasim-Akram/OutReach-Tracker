@@ -5,7 +5,8 @@
 .agency-toolbar label, .agency-form label { display: flex; min-width: 140px; flex: 1 1 140px; flex-direction: column; gap: 6px; color: #4d544a; font-size: .75rem; font-weight: 650; }
 .agency-toolbar label > span { white-space: nowrap; }
 .agency-toolbar .filter-search { min-width: 220px; flex: 2 1 220px; }
-.agency-toolbar input, .agency-toolbar select, .agency-form input { width: 100%; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: .84rem; }
+.agency-toolbar input, .agency-toolbar select, .agency-form input { width: 100%; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background-color: var(--surface); color: var(--ink); font-size: .84rem; }
+.agency-toolbar select { padding-right: 34px; }
 .agency-toolbar input::placeholder { color: #93998f; }
 .agency-toolbar input:hover, .agency-toolbar select:hover, .agency-form input:hover { border-color: #aeb5a8; }
 .agency-table-wrap { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
