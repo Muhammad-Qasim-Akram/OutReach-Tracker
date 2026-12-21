@@ -75,3 +75,15 @@
 - User requested a React shell, auth/session flow, login and overview, role-aware routes, styling tokens, and lint/build verification; other CRM views and backend edits were excluded.
 - Assistant replaced the Vite starter screen, added API/session modules and responsive shell styles, and updated the HTML title. Navigation destinations without implemented screens are explicit empty/not-yet-implemented views; no sample CRM records or metrics were added.
 - Initial lint found a Fast Refresh export rule issue; moving the hook to a separate module fixed lint. The first rebuild then found a case-insensitive module path collision on Windows; renaming the hook module resolved it. Final `npm run lint` and `npm run build` both passed. User review or manual browser/API verification was not reported.
+
+## 2026-12-21 — Phase 9 agency management frontend
+
+- User requested the agencies table, filters/pagination, create/edit forms, read-only detail, and client lint/build checks without backend changes.
+- Assistant added the agency management views and styles using the existing auth context/API client. The owner filter is lead-only and accepts an ID because no user-directory API exists. Forms send only name, website, country, contactName, and contactEmail.
+- Lint first flagged effect-triggered state updates; the implementation was adjusted and final `npm run lint` and `npm run build` passed. No live API or browser walkthrough was performed by the assistant; the user did not report manual checking during this task.
+
+## 2026-12-21 — Phase 10 pipeline, notes, and follow-ups frontend
+
+- User requested six-stage management, visible stage history, append-only notes, follow-up set/clear, overdue view, and client lint/build verification without backend or dependency changes.
+- Assistant added pipeline, history, notes, follow-up editor, and overdue views using the existing API client. Failed stage transitions trigger a server refresh; if refresh also fails, that agency is shown as unconfirmed rather than retaining the old stage as authoritative. Existing server ownership scope is used on every request.
+- Final `npm run lint` and `npm run build` passed. No live API/browser interaction or user manual verification was reported. Backend responses provide user IDs for note authors/stage actors, so the UI shows those IDs unless populated fields are available.

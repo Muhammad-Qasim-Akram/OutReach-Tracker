@@ -1,0 +1,31 @@
+.workflow-page { max-width: none; }
+.workflow-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
+.workflow-heading h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.35rem); font-weight: 640; letter-spacing: -.055em; line-height: 1.12; }
+.workflow-heading .page-subtitle { margin-top: 10px; }
+.pipeline-board { display: grid; grid-template-columns: repeat(6, minmax(220px, 1fr)); align-items: start; gap: 13px; overflow-x: auto; padding: 2px 2px 14px; }
+.pipeline-column { min-height: 300px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: #f0f2ee; }
+.pipeline-column > header { display: flex; min-height: 48px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); background: #fafbf9; }
+.pipeline-column > header h2 { margin: 0; color: #343a31; font-size: .85rem; font-weight: 670; }
+.pipeline-column > header > span { display: grid; min-width: 23px; height: 23px; place-items: center; padding: 0 5px; border-radius: 999px; background: #e9ede3; color: #4c5840; font-size: .7rem; font-weight: 700; }
+.pipeline-cards { display: grid; align-content: start; gap: 9px; padding: 9px; }
+.pipeline-card { display: grid; gap: 8px; padding: 12px; border: 1px solid #e1e5de; border-radius: 9px; background: var(--surface); box-shadow: 0 2px 5px rgb(20 28 18 / 3%); }
+.pipeline-agency-name { color: #20251e; font-size: .84rem; font-weight: 670; text-decoration: none; }
+.pipeline-agency-name:hover { color: #526b20; text-decoration: underline; text-underline-offset: 3px; }
+.pipeline-card > p { margin: 0; color: #697065; font-size: .72rem; line-height: 1.4; }
+.pipeline-card > p span { color: #a1a69d; }
+.pipeline-card > small { color: #868d81; font-size: .68rem; }
+.pipeline-card > label { display: grid; gap: 5px; margin-top: 2px; color: #767e70; font-size: .68rem; font-weight: 650; }
+.pipeline-card select { width: 100%; height: 32px; padding: 0 7px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #32382e; font-size: .73rem; }
+.pipeline-card select:disabled { cursor: wait; opacity: .65; }
+.pipeline-column-empty { margin: 5px 2px; padding: 17px 8px; color: #848b80; font-size: .73rem; text-align: center; }
+.workflow-loading { display: flex; min-height: 330px; align-items: center; justify-content: center; gap: 10px; color: var(--ink-soft); font-size: .87rem; }
+.workflow-empty { margin: 18px 0; color: var(--ink-soft); font-size: .87rem; }
+.workflow-unconfirmed { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid #e9d9ad; border-radius: var(--radius-sm); background: #faf6e9; color: #6d5c2f; font-size: .82rem; }
+.overdue-table td:first-child { min-width: 180px; }
+.overdue-website { display: block; overflow: hidden; max-width: 210px; margin-top: 5px; color: #737b70; font-size: .72rem; text-overflow: ellipsis; text-decoration: none; white-space: nowrap; }
+.overdue-date { color: #78584a !important; font-weight: 650; white-space: nowrap; }
+@media (max-width: 600px) {
+  .workflow-heading { align-items: flex-start; flex-direction: column; }
+  .workflow-heading > button { align-self: flex-start; }
+  .pipeline-board { grid-template-columns: repeat(6, minmax(235px, 1fr)); margin-right: -18px; margin-left: -18px; padding-right: 18px; padding-left: 18px; }
+}

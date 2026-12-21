@@ -114,14 +114,14 @@
 
 - [x] Login and logout flow.
 - [x] Protected routes and role-aware navigation.
-- [ ] Agency list and detail screens.
-- [ ] Agency create/edit forms.
-- [ ] Pipeline view.
+- [x] Agency list and detail screens.
+- [x] Agency create/edit forms.
+- [x] Pipeline view.
 - [ ] CSV import flow.
-- [ ] Notes interface.
-- [ ] Follow-up and overdue interface.
-- [ ] Loading, empty, error, and success states.
-- [x] Responsive desktop, tablet, and mobile app shell/login layouts.
+- [x] Notes interface.
+- [x] Follow-up and overdue interface.
+- [x] Loading, empty, error, and success states for agency management, pipeline, notes, and follow-up flows.
+- [x] Responsive desktop, tablet, and mobile app shell, agency, pipeline, notes, and follow-up layouts.
 - [x] Remove fabricated placeholder data from implemented production flows.
 
 ## Phase 9 — Seed Data and Tests

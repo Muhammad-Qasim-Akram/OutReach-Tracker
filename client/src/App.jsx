@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider } from './AuthContext';
 import { useAuth } from './useAuth';
+import { AgencyDetailPage, AgencyFormPage, AgencyListPage } from './AgencyPages';
+import { OverduePage, PipelinePage } from './AgencyWorkflow';
 import './App.css';
 
 const navigation = [
@@ -157,9 +159,12 @@ function AppRoutes() {
     <Route element={<ProtectedRoute />}>
       <Route element={<AppShell />}>
         <Route index element={<OverviewPage />} />
-        <Route path="agencies" element={<PendingPage title="Agencies" />} />
-        <Route path="pipeline" element={<PendingPage title="Pipeline" />} />
-        <Route path="follow-ups" element={<PendingPage title="Follow-ups" />} />
+        <Route path="agencies" element={<AgencyListPage />} />
+        <Route path="agencies/new" element={<AgencyFormPage mode="create" />} />
+        <Route path="agencies/:id/edit" element={<AgencyFormPage mode="edit" />} />
+        <Route path="agencies/:id" element={<AgencyDetailPage />} />
+        <Route path="pipeline" element={<PipelinePage />} />
+        <Route path="follow-ups" element={<OverduePage />} />
         <Route path="import" element={<PendingPage title="CSV import" />} />
         <Route element={<LeadRoute />}><Route path="team" element={<PendingPage title="Team overview" />} /></Route>
       </Route>

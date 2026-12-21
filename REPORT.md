@@ -357,3 +357,19 @@ Complete this section only at the end.
 **Verification:** In `client/`, `npm run lint` passed and `npm run build` passed. The first lint run found the configured Fast Refresh rule disallows exporting a hook beside a component; the hook/context were moved to `useAuth.js`. A subsequent build found a Windows case-insensitive import-name collision, resolved by using that distinct module name. Final lint and build both passed. No packages or backend files changed.
 
 **Remaining work:** Agency list/detail, create/edit forms, pipeline, CSV import, notes, follow-ups/overdue, and live data states are not implemented in this phase. The backend API origin may need `VITE_API_URL` configured outside local development.
+
+## Phase 9 — Agency management frontend
+
+**Changes:** Added a real-data agencies table with search, stage/country filters, lead-only owner ID filter, page size and pagination, stage/follow-up display, and view/edit actions. Added create and edit forms that validate required fields, HTTP(S) website URLs, and email, submit only the five user-editable fields, and show loading/error/success feedback. Added an ownership-scoped, read-only detail view. The client uses `GET /api/agencies` (`{ data, pagination }`), `POST /api/agencies`, `PUT /api/agencies/:id`, and `GET /api/agencies/:id`; no backend changes or dependencies were made.
+
+**Verification:** In `client/`, final `npm run lint` and `npm run build` both passed. Lint initially flagged synchronous effect state updates; loading state was moved to filter/page events and the detail notice now derives from router state. Build passed before and after that cleanup. No browser session or live API/database interaction was manually tested.
+
+**Remaining work:** Pipeline, CSV import UI, notes, follow-up management, and overdue views remain incomplete. The lead owner control requires a user ObjectId because there is no backend user-directory endpoint. API origin remains configurable with `VITE_API_URL` (default `http://localhost:5000`).
+
+## Phase 10 — Pipeline, notes, and follow-up frontend
+
+**Changes:** Added a six-stage pipeline using server-scoped agency data and `PATCH /api/agencies/:id/stage`. Successful changes refresh the board; failed changes reload server state, and a stage is marked unconfirmed if neither mutation nor refresh can be confirmed. Agency details now render backend stage history and existing append-only notes, and add notes with `POST /api/agencies/:id/notes`. Follow-up dates can be set or cleared with `PATCH /api/agencies/:id/follow-up`; the Follow-ups route renders `GET /api/agencies/overdue` in backend order. No backend or dependency changes were made.
+
+**Verification:** In `client/`, `npm run lint` passed and `npm run build` passed. No live API/browser flow was manually exercised. The UI displays author/actor IDs when those endpoints return IDs rather than populated user names.
+
+**Remaining work:** CSV import UI and dashboard metrics remain incomplete. Client behavior with production API hosting and real multi-user data has not been manually verified.
